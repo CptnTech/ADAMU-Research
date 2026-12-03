@@ -1,4 +1,3 @@
-# ADAMU-Research
 # ADAMU — Four Mathematical Instruments, One Research System
 
 ## From a spreadsheet, a proximity question and digit geometry to auditable mathematical inference
