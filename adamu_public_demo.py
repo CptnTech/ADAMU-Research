@@ -24,17 +24,18 @@ n = legal[6]
 # APWR: exact integer polynomial evaluations at the declared shift n+1.
 COEFFICIENTS = (("APW07", -1, -13), ("APW08", -1, -11),
                 ("APW04", 1, -35), ("APW06", 1, 5))
-centers = tuple(2*(n+1)**2 + b*(n+1) + c
+m = n + 1
+centers = tuple(2*m*m + b*m + c
                 for _, b, c in COEFFICIENTS)
 assert centers == (2745983, 2745985, 2748305, 2748345)
-assert all(8*(2*n*n + b*n + c) == (4*n+b)**2-(b*b-8*c)
+assert all(8*(2*m*m + b*m + c) == (4*m+b)**2-(b*b-8*c)
            for _, b, c in COEFFICIENTS)
 
 # General Calculus: all C^1 functions on [0,2] with h(0)=h(2)=0 and
 # |h'(t)-h'(s)| <= |t-s|/2. The sharp midpoint range is [-1/4,1/4].
 # The functions +/-t(2-t)/4 attain both endpoints.
 RADIUS = F(1, 4)
-ERROR = F(1, 8)  # Fresh independent error per query, bounded by this.
+ERROR = F(1, 8)  # Fresh adversarial error per query, bounded by this.
 assert RADIUS + ERROR == F(3, 8)
 
 # RXA: exactly three single-use threshold queries with positive integer costs.
