@@ -1,0 +1,29 @@
+name: Lean public proofs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ADAMU.lean'
+      - 'ADAMU/**'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - '.github/workflows/lean.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+          lint: false
+          mk_all-check: false
