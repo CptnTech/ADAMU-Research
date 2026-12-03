@@ -113,21 +113,21 @@ The target is the *unobserved* value $g(L,h)=p_L+h(1)$. The complete source is $
 
 | Single-use query | Threshold $T_q$ | Cost |
 |---|---:|---:|
-| route | 2,747,145 | 1 |
-| low-pair | 2,745,984 | 2 |
-| high-pair | 2,748,325 | 2 |
+| `route` | 2,747,145 | 1 |
+| `low_pair` | 2,745,984 | 2 |
+| `high_pair` | 2,748,325 | 2 |
 
-For every label/query pair, $|p_L-T_q|>1/4+1/8=3/8$. Hence the sign is fixed by the label, whatever admissible $h$ and fresh error are chosen. The sign of `route` separates the low and high pairs; `low-pair` separates APW07/APW08; `high-pair` separates APW04/APW06. Each accepted sign transcript restricts the same label and same $h$. A single-label leaf retains the sharp interval $[p_L-1/4,p_L+1/4]$ of diameter $1/2$.
+For every label/query pair, $|p_L-T_q|>1/4+1/8=3/8$. Hence the sign is fixed by the label, whatever admissible $h$ and fresh error are chosen. The sign of `route` separates the low and high pairs; `low_pair` separates APW07/APW08; `high_pair` separates APW04/APW06. Each accepted sign transcript restricts the same label and same $h$. A single-label leaf retains the sharp interval $[p_L-1/4,p_L+1/4]$ of diameter $1/2$.
 
-The adaptive policy asks `route` and then asks only the discriminator for the returned pair. Its worst-path cost is $1+2=3$. The fixed comparator commits to a subset of the same three queries before seeing any answers, enumerates every affordable subset, and measures the maximum diameter of its feasible transcript classes. Queries can be asked in any order within a fixed subset because every answer here is forced by the label.
+The adaptive policy asks `route` and then asks only the discriminator for the returned pair. Its worst-path cost is $1+2=3$. The fixed comparator commits to a subset of the same three queries before seeing any answers, enumerates every affordable subset, and measures the maximum diameter of its feasible transcript classes. Queries can be asked in any order within a fixed subset because every answer here is forced by the label. A fixed batch of `low_pair` and `high_pair` costs 4 but leaves APW08 and APW04 with identical answers: both are above the low threshold and below the high threshold. Separating those labels also requires `route`, bringing the fixed cost to 5.
 
 | Worst-path budget | Adaptive optimum diameter | Adaptive cost used | Fixed-batch optimum diameter | Fixed cost used; representative optimal subset |
 |---:|---:|---:|---:|---|
 | 0 | $4725/2$ | 0 | $4725/2$ | 0; none |
-| 1 | $81/2$ | 1 | $81/2$ | 1; route |
-| 2 | $81/2$ | 1 | $81/2$ | 1; route |
-| 3 | $1/2$ | 3 | $5/2$ | 3; route + high-pair |
-| 4 | $1/2$ | 3 | $5/2$ | 3; route + high-pair |
+| 1 | $81/2$ | 1 | $81/2$ | 1; `route` |
+| 2 | $81/2$ | 1 | $81/2$ | 1; `route` |
+| 3 | $1/2$ | 3 | $5/2$ | 3; `route` + `high_pair` |
+| 4 | $1/2$ | 3 | $5/2$ | 3; `route` + `high_pair` |
 | 5 | $1/2$ | 3 | $1/2$ | 5; all three |
 
 At budget 3, the diameter reduction relative to the optimal fixed batch is $(5/2-1/2)/(5/2)=4/5=80\%$. To attain diameter $1/2$, the best adaptive policy costs 3 and the best fixed batch costs 5, so the reduction is $(5-3)/5=40\%$. The lower bound of $1/2$ is unavoidable: even knowing the label leaves the complete admitted midpoint interval. A conventional decision tree supplied these same queries and costs attains the identical adaptive optimum.
@@ -136,17 +136,17 @@ At budget 3, the diameter reduction relative to the optimal fixed batch is $(5/2
 
 The accompanying [standalone Python script](adamu_public_demo.py) requires Python 3.9 or later and only the standard library. Run `python3 adamu_public_demo.py`. It explicitly enumerates the public DOTS domain and all fixed query subsets; it uses rational arithmetic for intervals and an exhaustive cached minimax recurrence for adaptive policies. It checks the four polynomial evaluations, the completed-square identity, the entire six-row table and both percentages. Its public digit domain is specified above so a reader can reproduce the result without any owner-held source archive. This small program is an independently inspectable presentation of the mathematics, not the full research engine.
 
+## Lean proof source
+
+The [public Lean proof source and verification notes](PROOFS.md) contain four scoped theorems from the independently checked corpus, together with a reproducible build. The repository's Actions page shows the public build status. These theorems support the exact statements listed there; the complete integrated application and Python controller are outside their formal scope.
+
 ## Evidence and scope
 
 The example is analytic and synthetic: its sensor alphabet, thresholds, error bounds and costs are supplied premises. The algebra, interval proof and finite enumeration above allow readers to check its conclusions directly. An independent analytic replay of the original integrated fixture had already reproduced the four APWR values and full policy table before this publication edition was prepared.
 
-Separately, an owner-held Lean 4.24.0 / Mathlib audit completed on 2 December 2026: run 26 compiled 79 statements at commit `7707f269992a353c2dc5c85105b21d82b664db17` with Mathlib baseline `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`. Its Record 036 additions concern same-state posterior intersection, monotonicity of diameter bounds under restriction and a two-stage common-transcript equivalence. The audit does not formalize this full Python program, the Bellman recurrence or every continuous solver. The exact evidence can be reviewed separately when the owner elects to make the appropriate proof materials available.
+Separately, an owner-held Lean 4.24.0 / Mathlib audit completed on 2 December 2026: run 26 compiled 79 statements at commit `7707f269992a353c2dc5c85105b21d82b664db17` with Mathlib baseline `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`. Its Record 036 additions concern same-state posterior intersection, monotonicity of diameter bounds under restriction and a two-stage common-transcript equivalence. The audit does not formalize this full Python program, the Bellman recurrence or every continuous solver. Four scoped proof declarations are available now in the public repository; the rest of that audit remains owner-held.
 
 There are open mathematical and practical questions. Can the finite-action search be pruned while preserving exact source witnesses? Can a real measurement workflow supply useful threshold queries and defensible costs? Can richer General Calculus observations be handled with comparably sharp certificates? These questions guide the next publications devoted to each instrument's history, achievements and limitations.
-
-## Lean proof source
-
-The [public Lean proof source and verification notes](PROOFS.md) contain four scoped theorems from the independently checked corpus, together with a reproducible build. The repository's Actions page shows the public build status. These theorems support the exact statements listed there; the complete integrated application and Python controller are outside their formal scope.
 
 ## References and provenance
 
