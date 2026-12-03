@@ -33,6 +33,8 @@ assert all(8*(2*m*m + b*m + c) == (4*m+b)**2-(b*b-8*c)
 
 # General Calculus: all C^1 functions on [0,2] with h(0)=h(2)=0 and
 # |h'(t)-h'(s)| <= |t-s|/2. The sharp midpoint range is [-1/4,1/4].
+# Since 2h(1) = integral_0^1 [h'(t)-h'(2-t)] dt, its magnitude is
+# at most integral_0^1 (1-t) dt = 1/2.
 # The functions +/-t(2-t)/4 attain both endpoints.
 RADIUS = F(1, 4)
 ERROR = F(1, 8)  # Fresh adversarial error per query, bounded by this.
@@ -58,7 +60,7 @@ def answers(label_index, query_index):
 
 
 def diameter(mask):
-    positions = [centers[i] for i in range(4) if mask & (1 << i)]
+    positions = [centers[i] for i in range(len(centers)) if mask & (1 << i)]
     if not positions:
         raise ValueError("diameter() requires a nonempty label mask")
     return F(max(positions) - min(positions)) + 2*RADIUS
@@ -66,7 +68,7 @@ def diameter(mask):
 
 def split(mask, query_index):
     return tuple(child for sign in (-1, +1)
-                 if (child := sum(1 << i for i in range(4)
+                 if (child := sum(1 << i for i in range(len(centers))
                                   if mask & (1 << i)
                                   and sign in answers(i, query_index))))
 
@@ -88,17 +90,20 @@ def adaptive(mask, available, budget):
 
 
 def fixed(mask, budget):
-    """Enumerate every affordable subset; choose it before any answer."""
+    """Enumerate affordable subsets for this forced-sign fixture."""
     best = (diameter(mask), 0, ())
-    for size in range(1, 4):
-        for subset in combinations(range(3), size):
+    for size in range(1, len(QUERIES) + 1):
+        for subset in combinations(range(len(QUERIES)), size):
             cost = sum(QUERIES[i][2] for i in subset)
             if cost > budget:
                 continue
             groups = {}
-            for label in range(4):
+            for label in range(len(centers)):
                 if mask & (1 << label):
-                    transcript = tuple(answers(label, i)[0] for i in subset)
+                    signs = tuple(answers(label, i) for i in subset)
+                    if any(len(s) != 1 for s in signs):
+                        raise ValueError("fixed() requires forced singleton signs")
+                    transcript = tuple(s[0] for s in signs)
                     groups[transcript] = groups.get(transcript, 0) | (1 << label)
             trial = (max(diameter(group) for group in groups.values()),
                      cost, subset)
@@ -108,15 +113,17 @@ def fixed(mask, budget):
 
 
 def main():
-    full = 15
+    full = (1 << len(centers)) - 1
+    available = (1 << len(QUERIES)) - 1
+    max_budget = sum(query[2] for query in QUERIES)
     print("DOTS legal parameters:", legal)
     print("Zero-based rank 6:", n, "digits=1|1|7|1, mod 7=", n % 7)
     print("APWR values:", dict(zip((x[0] for x in COEFFICIENTS), centers)))
     print("General Calculus: h(1) in [-1/4, 1/4]; endpoint witnesses +/-t(2-t)/4")
     print("budget | adaptive | worst cost | first query | fixed | fixed cost | fixed subset")
     rows = []
-    for budget in range(6):
-        a, ac, first = adaptive(full, 7, budget)
+    for budget in range(max_budget + 1):
+        a, ac, first = adaptive(full, available, budget)
         f, fc, subset = fixed(full, budget)
         rows.append((a, f))
         print(f"{budget:>6} | {str(a):>8} | {ac:>10} | "
@@ -129,8 +136,11 @@ def main():
                     (F(1, 2), F(5, 2)),
                     (F(1, 2), F(5, 2)),
                     (F(1, 2), F(1, 2))]
-    assert (fixed(full, 3)[0] - adaptive(full, 7, 3)[0]) / fixed(full, 3)[0] == F(4, 5)
-    assert adaptive(full, 7, 3)[1] == 3 and fixed(full, 5)[1] == 5
+    assert (fixed(full, 3)[0] - adaptive(full, available, 3)[0]) / fixed(full, 3)[0] == F(4, 5)
+    assert adaptive(full, available, 3)[1] == 3 and fixed(full, 5)[1] == 5
+    assert (fixed(full, 5)[1] - adaptive(full, available, 3)[1]) / F(fixed(full, 5)[1]) == F(2, 5)
+    # low_pair + high_pair leaves APW08 and APW04 with the same transcript;
+    # fixed acquisition needs route to separate them.
     print("Reduction at budget 3: 80% diameter; cost to attain 1/2: 40%")
 
 
