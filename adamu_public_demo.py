@@ -59,6 +59,8 @@ def answers(label_index, query_index):
 
 def diameter(mask):
     positions = [centers[i] for i in range(4) if mask & (1 << i)]
+    if not positions:
+        raise ValueError("diameter() requires a nonempty label mask")
     return F(max(positions) - min(positions)) + 2*RADIUS
 
 
