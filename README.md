@@ -144,6 +144,10 @@ Separately, an owner-held Lean 4.24.0 / Mathlib audit completed on 2 December 20
 
 There are open mathematical and practical questions. Can the finite-action search be pruned while preserving exact source witnesses? Can a real measurement workflow supply useful threshold queries and defensible costs? Can richer General Calculus observations be handled with comparably sharp certificates? These questions guide the next publications devoted to each instrument's history, achievements and limitations.
 
+## Lean proof source
+
+The [public Lean proof source and verification notes](PROOFS.md) contain four scoped theorems from the independently checked corpus, together with a reproducible build. The repository's Actions page shows the public build status. These theorems support the exact statements listed there; the complete integrated application and Python controller are outside their formal scope.
+
 ## References and provenance
 
 1. Richard E. Bellman, *Dynamic Programming*, Princeton University Press, 1957; [publisher edition and description](https://press.princeton.edu/books/paperback/9780691146683/dynamic-programming). Background for the minimax dynamic-programming method; the recurrence and proof for this finite model are specified above.
